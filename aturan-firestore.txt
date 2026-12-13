@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() { return request.auth != null && request.auth.token.email == 'admin@sewa.com'; }
+
+    match /kendaraan/{id} {
+      allow read: if true;
+      allow write: if admin();
+    }
+    match /transaksi/{id} {
+      allow create: if request.auth != null
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.status == 'Menunggu';
+      allow read: if request.auth != null && (resource.data.uid == request.auth.uid || admin());
+      allow update, delete: if admin();
+    }
+    match /jadwal/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.status == 'Menunggu';
+      allow update, delete: if admin();
+    }
+  }
+}
